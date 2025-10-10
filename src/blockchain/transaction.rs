@@ -3,15 +3,15 @@ use std::fmt;
 use crate::blockchain::traits::Serialization;
 
 #[derive(Debug)]
-pub struct Transaction {
+pub struct BlockchainTransaction {
     pub sender_address: Vec<u8>,
     pub recipient_address: Vec<u8>,
     pub value: u64,
 }
 
-impl Transaction {
-    pub fn new(sender: Vec<u8>, recipient: Vec<u8>, value: u64) -> Transaction {
-        Transaction {
+impl BlockchainTransaction {
+    pub fn new(sender: Vec<u8>, recipient: Vec<u8>, value: u64) -> BlockchainTransaction {
+        BlockchainTransaction {
             sender_address: sender,
             recipient_address: recipient,
             value,
@@ -19,7 +19,7 @@ impl Transaction {
     }
 }
 
-impl fmt::Display for Transaction {
+impl fmt::Display for BlockchainTransaction {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(
             f,
@@ -33,7 +33,7 @@ impl fmt::Display for Transaction {
     }
 }
 
-impl Serialization<Transaction> for Transaction {
+impl Serialization<BlockchainTransaction> for BlockchainTransaction {
     fn serialization(&self) -> Vec<u8> {
         let mut bin = Vec::<u8>::new();
         let len_sender = self.sender_address.len();
@@ -49,7 +49,7 @@ impl Serialization<Transaction> for Transaction {
         // remark: .extend() do a copy of bytes
         bin
     }
-    fn deserialization(bytes: Vec<u8>) -> Transaction {
+    fn deserialization(bytes: Vec<u8>) -> BlockchainTransaction {
         let mut pos = 0;
         let bytes_representing_len_of_sender_address = bytes[pos..pos + 8].try_into().unwrap();
         // I know that these 8 bytes represent usize integer, give me back from the bytes:
@@ -73,7 +73,7 @@ impl Serialization<Transaction> for Transaction {
 
         let value: u64 = u64::from_be_bytes(bytes[pos..pos + len_value].try_into().unwrap());
 
-        Transaction {
+        BlockchainTransaction {
             sender_address: sender_address,
             recipient_address: recipient_address,
             value,

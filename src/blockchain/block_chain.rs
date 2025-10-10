@@ -1,4 +1,5 @@
-use crate::blockchain::{block::Block, traits::Serialization, transaction::Transaction};
+use crate::blockchain::{block::Block, traits::Serialization, transaction::BlockchainTransaction};
+use crate::wallet::{Transaction as WalletTransaction, Wallet};
 use std::ops::Index;
 use std::time::Instant;
 
@@ -40,7 +41,7 @@ impl BlockChain {
             chain: Vec::<Block>::new(),
             blockchain_address: address,
         };
-        bc.mine_new_block();
+        bc.mine_last_block();
         bc
     }
 
@@ -155,13 +156,38 @@ impl BlockChain {
         return BlockSearchResult::FailOrEmptyBlocks;
     }
 
-    pub fn add_transaction(&mut self, tx: &impl Serialization<Transaction>) {
+    pub fn add_transaction(&mut self, tx: &WalletTransaction) -> bool {
+        if tx.sender == self.blockchain_address {
+            println!("minner cannot send money to himself");
+            return false;
+        }
+
+        if tx.sender != BlockChain::MINING_SENDER && !Wallet::verify_transaction(tx) {
+            print!("invalid transaction");
+            return false;
+        }
+
+        // if tx.sender != BlockChain::MINING_SENDER
+        //     && self.calculate_total_amount(tx.sender.clone()) < tx.amount as i64
+        // {
+        //     println!("sender does not have enough balance");
+        //     return false;
+        // }
+
+        let blk_chain_tx = BlockchainTransaction::new(
+            tx.sender.as_bytes().to_vec(),
+            tx.recipient.as_bytes().to_vec(),
+            tx.amount,
+        );
+
         for tx_in_pool in self.transaction_pool.iter() {
-            if *tx_in_pool == tx.serialization() {
-                return;
+            if *tx_in_pool == blk_chain_tx.serialization() {
+                break;
             }
         }
-        self.transaction_pool.push(tx.serialization());
+
+        self.transaction_pool.push(blk_chain_tx.serialization());
+        true
     }
 
     fn do_proof_of_work(block: &mut Block) -> (i32, Vec<u8>) {
@@ -176,13 +202,15 @@ impl BlockChain {
         }
     }
 
-    pub fn mine_new_block(&mut self) {
+    pub fn mine_last_block(&mut self) {
         if self.chain.len() > 0 {
-            let tx = Transaction::new(
-                BlockChain::MINING_SENDER.try_into().unwrap(),
-                self.blockchain_address.clone().into(),
-                BlockChain::MINING_REWARD,
-            );
+            let tx = WalletTransaction {
+                sender: BlockChain::MINING_SENDER.try_into().unwrap(),
+                recipient: self.blockchain_address.clone().into(),
+                amount: BlockChain::MINING_REWARD,
+                public_key: "".to_string(), // if the transaciton is created by the block chain itself, we don't need to do verification, we simply do a reward for mining
+                signature: "".to_string(),
+            };
             self.add_transaction(&tx);
         }
         self.create_block();
@@ -193,7 +221,7 @@ impl BlockChain {
         for i in 0..self.chain.len() {
             let block = &self[i];
             for t in block.transactions.iter() {
-                let tx = Transaction::deserialization(t.clone());
+                let tx = BlockchainTransaction::deserialization(t.clone());
                 let address_in_bytes = address.clone().into_bytes();
                 let value = tx.value;
 

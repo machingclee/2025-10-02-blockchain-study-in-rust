@@ -1,5 +1,5 @@
 use crate::blockchain::traits::Serialization;
-use crate::blockchain::transaction::Transaction;
+use crate::blockchain::transaction::BlockchainTransaction;
 use sha2::{Digest, Sha256};
 use std::cmp::PartialEq;
 use std::ops::AddAssign;
@@ -50,7 +50,7 @@ impl Block {
         println!("nonce: {}", self.nonce);
         println!("previous_hash {:?}", self.previous_hash);
         for (index, tx) in self.transactions.iter().enumerate() {
-            let transaction = Transaction::deserialization(tx.to_vec());
+            let transaction = BlockchainTransaction::deserialization(tx.to_vec());
             println!("The {}-th transaciton is: {}", index, transaction);
         }
     }

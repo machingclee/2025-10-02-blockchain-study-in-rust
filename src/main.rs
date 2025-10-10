@@ -1,5 +1,6 @@
+mod blockchain;
 mod wallet;
-
+use blockchain::block_chain::BlockChain;
 use wallet::Wallet;
 
 fn main() {
@@ -11,4 +12,33 @@ fn main() {
     println!("Transaction: {:?}", transaction);
     transaction.amount += 0;
     println!("verify: {}", Wallet::verify_transaction(&transaction));
+
+    // let waller_miner = Wallet::new();
+    // let mut wallet_a = Wallet::new();
+    // let mut wallet_b = Wallet::new();
+
+    // let tx_a_b = wallet_a.sign_transaction(&wallet_b.get_address(), 100);
+    // let tx_b_a = wallet_b.sign_transaction(&wallet_a.get_address(), 50);
+    // let mut blockchain = BlockChain::new(waller_miner.get_address());
+
+    // blockchain.add_transaction(&tx_a_b);
+    // blockchain.mine_last_block();
+
+    // blockchain.add_transaction(&tx_b_a);
+    // blockchain.mine_last_block();
+
+    // blockchain.print();
+
+    // println!(
+    //     "A: {:?}\n",
+    //     blockchain.calculate_total_amount(wallet_a.get_address())
+    // );
+    // println!(
+    //     "B: {:?}\n",
+    //     blockchain.calculate_total_amount(wallet_b.get_address())
+    // );
+    // println!(
+    //     "Miner: {:? }",
+    //     blockchain.calculate_total_amount(waller_miner.get_address())
+    // );
 }

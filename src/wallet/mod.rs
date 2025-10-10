@@ -1,7 +1,7 @@
 use bs58;
 use p256::ecdsa::{
     Signature, SigningKey, VerifyingKey,
-    signature::{self, SignerMut, Verifier},
+    signature::{SignerMut, Verifier},
 };
 use rand_core::OsRng;
 use ripemd160::{Digest as RipDigest, Ripemd160};
@@ -110,18 +110,6 @@ impl Wallet {
         };
         let public_key_str = transaction_clone.public_key.clone();
         let mut public_key_bytes = hex::decode(public_key_str).unwrap();
-        // The 0x04 prefix is used in SEC1 (Standards for Efficient Cryptography) encoding for uncompressed public keys in elliptic curve cryptography. Here's why:
-
-        // 0x04: Indicates that this is an uncompressed public key format
-        // Other prefix values include:
-        // 0x02 or 0x03: Used for compressed public key format
-        // 0x02: Y coordinate is even
-        // 0x03: Y coordinate is odd
-        // In the code, when we encode the public key:
-
-        // We start with the raw X and Y coordinates concatenated
-        // Add 0x04 at the start to tell the decoder this is an uncompressed key
-        // The resulting format is: [0x04 | X coordinate | Y coordinate]
         public_key_bytes.insert(0, 0x04);
         let public_key = VerifyingKey::from_sec1_bytes(&public_key_bytes).unwrap();
         public_key.verify(&msg_bytes, &signature).is_ok()
