@@ -1,9 +1,11 @@
+use serde::Serialize;
+
 use crate::blockchain::{block::Block, traits::Serialization, transaction::BlockchainTransaction};
 use crate::wallet::{Transaction as WalletTransaction, Wallet};
 use std::ops::Index;
 use std::time::Instant;
 
-#[derive(Debug)]
+#[derive(Debug, Clone, Serialize)]
 pub struct BlockChain {
     transaction_pool: Vec<Vec<u8>>,
     chain: Vec<Block>,

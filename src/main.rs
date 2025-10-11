@@ -1,17 +1,26 @@
+mod api_server;
 mod blockchain;
 mod wallet;
-use blockchain::block_chain::BlockChain;
-use wallet::Wallet;
+use crate::api_server::ApiServer;
 
-fn main() {
-    let mut wallet = Wallet::new();
-    println!("private key: {}", wallet.private_key_str());
-    println!("public key: {}", wallet.public_key_str());
-    println!("The address {}", wallet.get_address());
-    let mut transaction = wallet.sign_transaction(&"0x1234567890".to_string(), 100);
-    println!("Transaction: {:?}", transaction);
-    transaction.amount += 0;
-    println!("verify: {}", Wallet::verify_transaction(&transaction));
+#[actix_web::main]
+async fn main() {
+    env_logger::Builder::from_default_env()
+        .filter_level(log::LevelFilter::Debug)
+        .init();
+    let server = ApiServer::new(8080);
+    server.run().await
+}
+
+fn _main() {
+    // let mut wallet = Wallet::new();
+    // println!("private key: {}", wallet.private_key_str());
+    // println!("public key: {}", wallet.public_key_str());
+    // println!("The address {}", wallet.get_address());
+    // let mut transaction = wallet.sign_transaction(&"0x1234567890".to_string(), 100);
+    // println!("Transaction: {:?}", transaction);
+    // transaction.amount += 0;
+    // println!("verify: {}", Wallet::verify_transaction(&transaction));
 
     // let waller_miner = Wallet::new();
     // let mut wallet_a = Wallet::new();

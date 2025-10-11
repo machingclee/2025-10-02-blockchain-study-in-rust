@@ -1,11 +1,12 @@
 use crate::blockchain::traits::Serialization;
 use crate::blockchain::transaction::BlockchainTransaction;
+use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::cmp::PartialEq;
 use std::ops::AddAssign;
 use std::time::SystemTime;
 
-#[derive(Debug)]
+#[derive(Debug, Clone, Serialize)]
 pub struct Block {
     pub nonce: i32,
     pub previous_hash: Vec<u8>,

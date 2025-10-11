@@ -1,8 +1,10 @@
 use std::fmt;
 
+use serde::Serialize;
+
 use crate::blockchain::traits::Serialization;
 
-#[derive(Debug)]
+#[derive(Debug, Serialize)]
 pub struct BlockchainTransaction {
     pub sender_address: Vec<u8>,
     pub recipient_address: Vec<u8>,

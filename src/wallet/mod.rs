@@ -15,6 +15,13 @@ pub struct Wallet {
 }
 
 #[derive(Serialize, Debug, Clone)]
+pub struct WalletData {
+    pub public_key: String,
+    pub private_key: String,
+    pub blockchain_address: String,
+}
+
+#[derive(Serialize, Debug, Clone)]
 pub struct Transaction {
     pub sender: String,
     pub recipient: String,
@@ -113,5 +120,13 @@ impl Wallet {
         public_key_bytes.insert(0, 0x04);
         let public_key = VerifyingKey::from_sec1_bytes(&public_key_bytes).unwrap();
         public_key.verify(&msg_bytes, &signature).is_ok()
+    }
+
+    pub fn get_wallet_data(&self) -> WalletData {
+        WalletData {
+            public_key: self.public_key_str(),
+            private_key: self.private_key_str(),
+            blockchain_address: self.address.clone(),
+        }
     }
 }
